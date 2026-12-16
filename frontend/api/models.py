@@ -9,7 +9,7 @@ the page is up to the presenters.
 """
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -47,11 +47,13 @@ class Turn(BaseModel):
 
     message: str
     answer: str
+    status: Literal["answered", "needs_clarification"] = "answered"
     tools_called: list[str]
     requirements: dict[str, str] | None = None
     findings: dict[str, Finding] = {}
     seconds: float = 0.0
-    trace_id: str | None = None  # the Langfuse trace of this turn, for 👍/👎 (Lesson 3)
+    # the Langfuse trace of this turn, for 👍/👎 (Lesson 3)
+    trace_id: str | None = None
 
     @property
     def field_id(self) -> str | None:
