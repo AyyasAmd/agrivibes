@@ -37,7 +37,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-The app runs at http://localhost:7860.
+The app runs locally at http://localhost:7860 and is deployed live at http://13.212.144.187:7860.
 
 ## Tests
 
