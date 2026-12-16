@@ -11,7 +11,7 @@ from langfuse.api import NotFoundError
 from langfuse.langchain import CallbackHandler
 
 from agrivibe.config import Settings
-from agrivibe.core.guardrails import redact_phones
+from agrivibe.core.guardrails import redact_pii
 
 
 def create_langfuse(settings: Settings) -> Langfuse | None:
@@ -30,7 +30,7 @@ def create_langfuse(settings: Settings) -> Langfuse | None:
         secret_key=settings.langfuse_secret_key.get_secret_value(),
         base_url=settings.langfuse_base_url,
         environment=settings.langfuse_environment,
-        mask=lambda *, data, **_: redact_phones(data),
+        mask=lambda *, data, **_: redact_pii(data),
     )
 
 
@@ -71,7 +71,8 @@ class Observability:
         """Turns the turn's guardrail events into scores: one categorical score per guardrail that fired,
         and a numeric `tool_errors` count on every trace (zero included, so the rate can be computed)."""
         counts = Counter(name for name, _ in events)
-        self.client.create_score(trace_id=trace_id, name="tool_errors", value=float(counts.pop("tool_error", 0)))
+        self.client.create_score(
+            trace_id=trace_id, name="tool_errors", value=float(counts.pop("tool_error", 0)))
         for name, detail in events:
             if name in counts:
                 self.client.create_score(
@@ -116,7 +117,8 @@ def run_config(
     Returns:
         The config to pass to `invoke` or `ainvoke`.
     """
-    config: RunnableConfig = {"configurable": {"thread_id": thread_id}, "run_name": name}
+    config: RunnableConfig = {"configurable": {
+        "thread_id": thread_id}, "run_name": name}
     if tracer is not None:
         config["callbacks"] = [tracer]
         config["metadata"] = {"langfuse_session_id": thread_id}
@@ -170,5 +172,6 @@ def prompt_tracing(settings: Settings, name: str, source: str) -> list[AgentMidd
             )
         return [PromptTracing(prompt)]
     except Exception:
-        logging.getLogger(__name__).warning("Could not register Langfuse prompt %s", name, exc_info=True)
+        logging.getLogger(__name__).warning(
+            "Could not register Langfuse prompt %s", name, exc_info=True)
         return []
