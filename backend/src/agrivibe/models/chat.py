@@ -1,6 +1,6 @@
 """Bodies for POST /chat."""
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -25,7 +25,8 @@ class ChatRequest(BaseModel):
 class Finding(BaseModel):
     """What one specialist reported for this message."""
 
-    summary: str = Field(description="The specialist's report in a few sentences. Knowledge cites passage ids in brackets.")
+    summary: str = Field(
+        description="The specialist's report in a few sentences. Knowledge cites passage ids in brackets.")
     data: dict[str, Any] = Field(
         description=(
             "weather and farm_context: FieldSat's reply as the server sent it, such as rainfall_last_7_days_mm "
@@ -39,8 +40,10 @@ class ChatResponse(BaseModel):
 
     message: str
     user_id: str
-    thread_id: str = Field(description="The conversation this reply belongs to. Send it back to continue.")
+    thread_id: str = Field(
+        description="The conversation this reply belongs to. Send it back to continue.")
     answer: str
+    status: Literal["answered", "needs_clarification"] = "answered"
     tools_called: list[str] = Field(
         description="Every tool the orchestrator called for this message, in order. The specialists are the ask_* tools."
     )
@@ -62,6 +65,7 @@ class ChatResponse(BaseModel):
 class FeedbackRequest(BaseModel):
     """A farmer's 👍 or 👎 on one reply."""
 
-    trace_id: str = Field(min_length=1, max_length=100, description="The trace_id from the reply's ChatResponse.")
+    trace_id: str = Field(min_length=1, max_length=100,
+                          description="The trace_id from the reply's ChatResponse.")
     positive: bool = Field(description="True for 👍, False for 👎.")
     comment: str | None = Field(default=None, max_length=1000)
